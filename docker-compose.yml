@@ -1,0 +1,43 @@
+services:
+  ansible-server:
+    build: ./Ansible-Server
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./logs/ansible-server:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health" ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      - weather-service
+      - lighting-service
+
+
+  weather-service:
+    build: ./Weather-Service
+    expose:
+      - "5001"
+    volumes:
+      - ./logs/weather:/app/logs
+      - ./Weather-Service:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health" ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+
+  lighting-service:
+    build: ./Lighting-Service
+    expose:
+      - "5002"
+    volumes:
+      - ./logs/lighting:/app/logs
+      - ./Lighting-Service:/app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5002/health" ]
+      interval: 10s
+      timeout: 3s
+      retries: 3
